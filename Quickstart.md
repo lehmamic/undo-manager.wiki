@@ -55,7 +55,7 @@ public void Remove(Point point)
     // some remove logic
      UndoManager.DefaultUndoManager.RegisterInvocation(this, p => p.Add(point));
 }
-```csharp
+```
 In this case the methods register an undo operations, which revert the change.  If add gets called, remove will be registered as undo operation. And also here, performing undo will register its redo operation.
 
 ## Working with Transactions
