@@ -10,7 +10,7 @@ If an undo operation is registered while performing undo, it will be pushed on t
 ## Register Undo Operations
 To register an undo operation simply record the corresponding method with its argument.
 
-```
+```csharp
 UndoManager.DefaultUndoManager.RegisterInvocation(this, p => p.UndoOperation());
 ```
 The `RegisterInvocation` method requires the target instance of the method call and a [http://msdn.microsoft.com/en-us/library/bb397687.aspx lambda expression](http___msdn.microsoft.com_en-us_library_bb397687.aspx-lambda-expression) describing the method call.
@@ -18,14 +18,14 @@ The `RegisterInvocation` method requires the target instance of the method call 
 ## Performing Undo and Redo
 Undo and Redo is as simple as calling the `Undo` or `Redo`  method of the `UndoManager`.
 
-```
+```csharp
 UndoManager.DefaultUndoManager.Undo();
 ```
 Performing undo or redo will commit the currently opened transactions and than invoke all undo operations in that transaction.
 ## Undo, Redo - Whatever
 Lets assume we have a canvas where we can set the background color. Generally these settings can be undone, so lets have a look how this could look like.
 
-```
+```csharp
 public class Canvas
 {
     private Color backgroundColor = Color.White;
@@ -43,7 +43,7 @@ What happens now when `SetBackgroundColor` gets invoked? The method registers it
 
 Sometimes it is not possible to register the same method as undo operation. Our canvas also can add and remove points.
 
-```
+```csharp
 public void Add(Point point)
 {
     // some add logic
@@ -55,7 +55,7 @@ public void Remove(Point point)
     // some remove logic
      UndoManager.DefaultUndoManager.RegisterInvocation(this, p => p.Add(point));
 }
-```
+```csharp
 In this case the methods register an undo operations, which revert the change.  If add gets called, remove will be registered as undo operation. And also here, performing undo will register its redo operation.
 
 ## Working with Transactions
@@ -65,7 +65,7 @@ Multiple undo operations can be added to a transactions private stack. When the 
 
 The `using` statement will automatically commit the transaction while closing the brackets.
 
-```
+```csharp
 using(UndoManager.DefaultUndoManager.CreateTransaction())
 {
    canvas.SetBackgroundColor(Color.Red);
@@ -75,7 +75,7 @@ using(UndoManager.DefaultUndoManager.CreateTransaction())
 
 When we don't use a `using`statement we have to commit the transaction ourself.
 
-```
+```csharp
 UndoManager.DefaultUndoManager.CreateTransaction();
 
 canvas.SetBackgroundColor(Color.Red);
@@ -89,7 +89,7 @@ In both cases, performing undo will invoke all in the transaction registered und
 ## Rollback a Transaction
 As long as a Transaction is not committed it will not be pushed on the undo stack and can be rolled back. Rolling back a transaction will invoke all contained undo operations, but they won't be pushed on the undo nor on the redo stack.
 
-```
+```csharp
 UndoManager.DefaultUndoManager.CreateTransaction();
 
 canvas.SetBackgroundColor(Color.Red);
